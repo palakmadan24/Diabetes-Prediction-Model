@@ -5,20 +5,25 @@ import joblib
 # Load the trained model
 model = joblib.load("diabetes_prediction_model.pkl")
 
-# Prediction function
-def predict_diabetes(pregnancies, glucose, insulin, bmi, age):
+# 1. We add 'patient_name' here so Gradio can pass it to the function
+def predict_diabetes(patient_name, pregnancies, glucose, insulin, bmi, age):
 
+    # 2. But look here: we DO NOT give the name to the model. 
+    # The model only gets the 5 numbers it expects, so there are no errors!
     prediction = model.predict([[pregnancies, glucose, insulin, bmi, age]])
 
+    # 3. We use the patient's name to make the final result look professional
     if prediction[0] == 1:
-        return " The person is likely to have Diabetes."
+        return f"Result: {patient_name} is likely to have Diabetes."
     else:
-        return " The person is NOT likely to have Diabetes."
+        return f"Result: {patient_name} is NOT likely to have Diabetes."
 
 # Gradio Interface
 interface = gr.Interface(
     fn=predict_diabetes,
     inputs=[
+        # We add a Textbox for the Patient Name at the very top of the inputs
+        gr.Textbox(label="Patient Name", placeholder="Enter the patient's name"),
         gr.Number(label="Pregnancies"),
         gr.Number(label="Glucose"),
         gr.Number(label="Insulin"),
@@ -27,7 +32,15 @@ interface = gr.Interface(
     ],
     outputs=gr.Text(label="Prediction"),
     title="🩺 Diabetes Prediction System",
-    description="Enter patient details to predict diabetes."
+    description=(
+        "### **Student Details:**\n"
+        "**Name:** Palak\n\n"
+        "**Roll No:** 28240290\n\n"
+        "**College Name:** Panipat Institute of Engineering and Technology \n\n"
+        "---\n"
+        "**Instructions:** Enter patient details to predict diabetes."
+    ),
+    article="*BTech CSE Project*"
 )
 
 if __name__ == "__main__":
